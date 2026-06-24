@@ -19,5 +19,16 @@ class Database:
         students = cursor.fetchall()
         return students
 
+    def get_grades(self, student_id):
+        cursor = self.connection.cursor(as_dict=True)
+        cursor.execute("""
+            SELECT s.name, s.surname, s.grade_level,
+                   g.grades_id, g.grade, g.total_points
+            FROM Students s
+            JOIN Grades g ON s.student_id = g.student_id
+            WHERE s.student_id = %d
+        """, (student_id,))
+        return cursor.fetchall()
+
     def close(self):
         self.connection.close()

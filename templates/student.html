@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Grades</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>Student Performance Dashboard</h1>
+    </header>
+
+    <div class="container">
+        {% if grades %}
+        <h2 style="margin: 20px 0;">
+            {{ grades[0].name }} {{ grades[0].surname }} — {{ grades[0].grade_level }}
+        </h2>
+        {% endif %}
+
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Grade</th>
+                    <th>Total Points</th>
+                    <th>Percentage</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for g in grades %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ g.grade }}</td>
+                    <td>{{ g.total_points }}</td>
+                    <td>{{ ((g.grade / g.total_points) * 100) | round(1) }}%</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <br>
+
+        <div style="background:white; padding:20px; border-radius:8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <canvas id="gradesChart"></canvas>
+        </div>
+
+        <br>
+        <a href="/">← Back to Dashboard</a>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const labels = [
+            {% for g in grades %}"Assessment {{ loop.index }}"{% if not loop.last %},{% endif %}{% endfor %}
+        ];
+        const data = [
+            {% for g in grades %}{{ g.grade }}{% if not loop.last %},{% endif %}{% endfor %}
+        ];
+
+        const ctx = document.getElementById('gradesChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Grade Score',
+                    data: data,
+                    backgroundColor: '#2c3e50',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    title: {
+                        display: true,
+                        text: 'Grade Performance',
+                        font: { size: 16 }
+                    }
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>
